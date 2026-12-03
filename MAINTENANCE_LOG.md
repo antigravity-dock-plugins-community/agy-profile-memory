@@ -1,5 +1,20 @@
 # Maintenance Log - `haoan33.agy-profile-memory`
 
+## [v1.0.6] - 2026-12-03 23:40
+
+### Summary
+- 将插件仓库正式迁移托管至社区组织 [`antigravity-dock-plugins-community/agy-profile-memory`](https://github.com/antigravity-dock-plugins-community/agy-profile-memory)，更新清单、文档与包配置中的仓库主页与源码地址。
+- 修复 Release 说明正文转义问题并同步发布 `v1.0.6`。
+
+### Files Changed
+- `agy-plugin.json`, `package.json`, `README.md` — 更新 `homepage` 与 `repository.url` 至 `antigravity-dock-plugins-community/agy-profile-memory`。
+- `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.6`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.6.zip` (21 files, 86832 bytes, SHA-256 `58a7a827f7bc23a6591a9a846a63bb4a01f22d1c372b3a588b140bcf160a7984`)。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.6.zip"` -> `[NONE] 代码筛查通过，未发现敏感或高危行为 (已扫描 12 个代码文件)`。
+
 ## [v1.0.5] - 2026-12-03 23:27
 
 ### Summary

@@ -2,6 +2,7 @@
 
 > **作者 / Author**：**HaoAn** ([@haoan33](https://github.com/haoan33))  
 > **开源协议 / License**：**GPL-3.0** ([LICENSE](./LICENSE))  
+> **开源仓库 / Repository**：https://github.com/antigravity-dock-plugins-community/agy-profile-memory  
 > **适用平台**：AGY Dock & Google Antigravity
 
 为 AGY Dock 与 Google Antigravity 打造的**加密个人档案库 + 类 Codex 长期记忆管理插件**。
