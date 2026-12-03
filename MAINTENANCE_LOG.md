@@ -1,0 +1,109 @@
+# Maintenance Log - `haoan33.agy-profile-memory`
+
+## [v1.0.5] - 2026-12-03 23:27
+
+### Summary
+- 按开源发布规范补齐 `GPL-3.0` 开源协议（新增 `LICENSE` 并更新 `package.json` 协议与仓库地址），并在 `README.md` 显著位置标明原作者 `HaoAn`。
+- 将 `LICENSE` 纳入发布打包清单并准备 GitHub Release 与 AGY Dock 官方插件市场提交。
+
+### Files Changed
+- `LICENSE` — 添加 GNU General Public License v3.0 协议全文。
+- `package.json`, `README.md` — 声明 `GPL-3.0-only` 协议、GitHub 仓库地址与显著作者署名 `HaoAn`。
+- `scripts/package.mjs` — 打包时包含 `LICENSE`。
+- `agy-plugin.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.5`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.5.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.5.zip"` -> `[NONE]` (0 findings)。
+
+## [v1.0.4] - 2026-12-03 22:53
+
+### Summary
+- 新增“多步骤复杂任务结束自动提醒沉淀记忆”机制：无需依赖 AI 主动读取 `memory-manager` 技能，通过 `PostToolUse` 统计本轮工具执行次数并在 `Stop` 钩子中按阈值自动注入记忆评估提醒（同时防止重复循环与打扰短对话）。
+- 在 `settings.html` 的「交互与偏好」新增「复杂任务结束时自动提醒 AI 沉淀记忆」开关与触发步数门槛（默认 `5` 步，支持热生效）。
+
+### Files Changed
+- `scripts/hook-runner.mjs` — 实现 `PostToolUse` 本轮步骤计数、`memory_*` 工具写入感知、24 小时过期状态清理及 `Stop` 条件触发逻辑。
+- `lib/native-sync.js` — 在 `hooks.json` 中按配置注册 `PostToolUse` 与 `Stop` 生命周期钩子。
+- `index.js`, `settings.html` — 新增 `autoConsolidateMemory` 与 `autoConsolidateThreshold` 配置项及界面控件。
+- `test/memory-and-mcp.test.js` — 补充短任务跳过、多步骤触发、防循环与已写记忆抑制等自动化测试。
+- `agy-plugin.json`, `package.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.4`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.4.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.4.zip"` -> `[NONE]` (0 findings)。
+
+## [v1.0.3] - 2026-12-03 22:37
+
+### Summary
+- 修复 Antigravity 聊天页面内弹出密码解锁卡片时，点击密码输入框或分钟选择会立刻失去焦点并收起的问题：
+  - 为弹窗外层容器加上 Antigravity 识别的 `no-focus-agent-input` 标记，并拦截鼠标/键盘/焦点事件继续向聊天容器冒泡，阻止主聊天输入框抢回光标。
+  - 将解锁有效时长的原生系统下拉框替换为卡片内自绘弹出菜单（`5 / 15 / 30 / 60 分钟`），彻底避免系统原生弹窗因宿主失焦而闪退收起。
+  - 优化小眼睛明文/密文切换逻辑，原地切换显示状态而不重绘输入框，保留已输入的密码。
+
+### Files Changed
+- `lib/cdp-card.js` — 添加事件冒泡隔离、`no-focus-agent-input` 类、自定义时长下拉菜单及密码输入保留逻辑。
+- `test/memory-and-mcp.test.js` — 补充注入脚本的事件隔离与自定义下拉结构校验。
+- `agy-plugin.json`, `package.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.3`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.3.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.3.zip"` -> `[NONE]` (0 findings)。
+
+## [v1.0.2] - 2026-12-03 22:28
+
+### Summary
+- 将绑定二维码与动态码提示文案从写死「Google 身份验证器」改为通用「手机动态口令验证器」，并明确列出支持的常用软件（Microsoft Authenticator 微软验证器、Google Authenticator 谷歌验证器、苹果「密码」App / iCloud 钥匙串、1Password、Bitwarden、Authy、2FAS、KeePass 等）。
+
+### Files Changed
+- `settings.html`, `lib/vault.js`, `lib/cdp-card.js`, `scripts/mcp-server.mjs`, `README.md` — 统一更新验证器说明文案、提示与错误提示。
+- `agy-plugin.json`, `package.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.2`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.2.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.2.zip"` -> `[NONE]` (0 findings)。
+
+## [v1.0.1] - 2026-12-03 22:23
+
+### Summary
+- 修复设置页「安全与密码」中点击「生成绑定二维码」等操作未填密码或密码错误时直接暴露底层 `Unsupported state or unable to authenticate data` 英文报错的问题。
+- 新增已解锁状态支持：当个人档案已在内存中解锁时，绑定 Google 身份验证器、调整找回策略与重新生成恢复密钥允许留空直接授权；未解锁且未填密码或密码错误时给出清晰中文提示。
+
+### Files Changed
+- `lib/vault.js` — `unwrapDekSlot` 捕获 AES-GCM 校验异常并转换为中文错误提示；新增 `_resolveAuthorizedDek` 支持已解锁会话免重复输密并完善 `changePassword` 等异常提示。
+- `settings.html` — 补充「生成绑定二维码」前置空值/未建档校验、按钮防连点，并根据当前锁定状态动态提示输入框占位文案。
+- `agy-plugin.json`, `package.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.1`。
+- `test/vault.test.js` — 补充空密码、错密码及已解锁状态生成 TOTP 二维码的单元测试。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.1.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.1.zip"` -> `[NONE]` (0 findings)。
+
+## [v1.0.0] - 2026-12-03 22:10
+
+### Summary
+- 将原 `user-profile` 个人档案技能与本地加密程序全面升级并封装为符合 AGY Dock 规范的 `node-cdp` 插件 `haoan33.agy-profile-memory`。
+- 加密体系从 `AGV2`（PBKDF2 + 磁盘会话文件）升级为 `AGV3`（`Argon2id` 抗暴力破解密钥派生 + `AES-256-GCM` 含头校验 AAD + 纯内存会话密钥 + 锁定/退出随机覆写清零），并保留旧版 `vault.enc` 一键导入能力。
+- 新增基于 CDP 注入的聊天界面内交互卡片（优先挂载在聊天消息下方，无对话时自动浮在页面空白处），替代原先手动双击桌面脚本；支持 AI 通过 MCP 工具按需唤起解锁、首次建档及文件提取建档确认。
+- 新增模仿 Codex 的本地分层长期记忆库（`memory_summary.md`、`MEMORY.md`、`raw_memories.md`、`rollout_summaries/`、`notes/`），配套 `SessionStart` 摘要自动注入、`memory-manager` 技能与 `settings.html` 可视化检索编辑页。
+- 在 `settings.html` 中新增密码设置/修改/忘记密码重置流程，内置纯本地离线二维码生成与 Google Authenticator（TOTP）绑定及恢复密钥找回机制。
+
+### Files Changed
+- `agy-plugin.json`, `package.json`, `.gitignore`, `README.md` — 插件清单、元数据、健康端点（`127.0.0.1:12525`）与生命周期配置。
+- `index.js` — 后台守护进程、单实例锁、内存态密钥管理、MCP 内部安全通道、Settings UI 本地接口与热配置重载。
+- `lib/vault.js`, `lib/totp.js`, `lib/zip.js`, `lib/data-paths.js` — AGV3 加密金库引擎、AGV2 导入器、TOTP 验证、纯 Node ZIP 编解码与升级可保留的数据目录解析。
+- `lib/memory-store.js`, `lib/native-sync.js` — Codex 风格记忆存储管理与 Antigravity 原生技能/规则/Hook/MCP 动态同步。
+- `lib/cdp.js`, `lib/cdp-card.js` — 低功耗 CDP 连接器、`Runtime.addBinding` 内存密码通道与 Shadow DOM 聊天下方交互卡片。
+- `native/plugin.json`, `native/rules/AGENTS.md`, `native/skills/profile-vault/SKILL.md`, `native/skills/memory-manager/SKILL.md`, `scripts/hook-runner.mjs`, `scripts/mcp-server.mjs` — Antigravity 技能、规则、SessionStart Hook 与 stdio MCP 服务。
+- `settings.html` — 自包含暗/亮自适应设置页（个人档案管理、记忆库编辑器、密码与 Google 验证器绑定、交互偏好与离线 SVG 二维码）。
+- `scripts/package.mjs`, `test/vault.test.js`, `test/memory-and-mcp.test.js` — ZIP 打包脚本与本地自动化测试套件。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed (AGV3 加密与防篡改、TOTP 与找回、AGV2 导入、Codex 记忆库 CRUD、Hook 与 MCP、守护进程启停生命周期)。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.0.zip`.
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.0.zip"` -> `[NONE]` (0 high/low risk findings).

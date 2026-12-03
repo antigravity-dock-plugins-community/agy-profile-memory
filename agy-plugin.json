@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "haoan33.agy-profile-memory",
+  "name": "AGY 个人档案与记忆库",
+  "version": "1.0.5",
+  "author": "HaoAn",
+  "description": "加密个人档案库与长期记忆管理插件：纯内存解密、聊天消息下方弹出密码解锁卡片、支持手机动态验证器（微软/谷歌/苹果密码等）找回密码，以及类 Codex 分层长期记忆管理。",
+  "categories": [
+    "utility"
+  ],
+  "homepage": "https://github.com/haoan33/agy-profile-memory",
+  "type": "node-cdp",
+  "command": "node",
+  "launchArgs": [
+    "plugins\\haoan33.agy-profile-memory\\index.js",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "attachArgs": [
+    "plugins\\haoan33.agy-profile-memory\\index.js",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "stopArgs": [
+    "plugins\\haoan33.agy-profile-memory\\index.js",
+    "--stop"
+  ],
+  "healthUrl": "http://127.0.0.1:12525/health",
+  "processMatch": "haoan33.agy-profile-memory\\index.js",
+  "enabled": true,
+  "autoAttach": true,
+  "hasSettings": true,
+  "settingsEntry": "settings.html"
+}

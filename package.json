@@ -1,0 +1,20 @@
+{
+  "name": "haoan33.agy-profile-memory",
+  "version": "1.0.5",
+  "description": "AGY Dock plugin for encrypted memory-only user profile vault (AGV3) and Codex-style persistent memories.",
+  "main": "index.js",
+  "author": "HaoAn",
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/haoan33/agy-profile-memory",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/haoan33/agy-profile-memory.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/package.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

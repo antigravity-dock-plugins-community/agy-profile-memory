@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGY 个人档案与记忆库设置</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text-primary, #1B1E24);
+      font-family: var(--font-sans, "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 2px 0 10px;
+    }
+    .card {
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-soft {
+      background: var(--bg-surface-soft, #FAFBFD);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+    }
+    .desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-subtle, #F1F3F6);
+      color: var(--text-muted, #666D7A);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.14); color: var(--ok, #10B981); border-color: transparent; }
+    .pill.warn { background: rgba(245, 158, 11, 0.14); color: var(--warn, #D97706); border-color: transparent; }
+    .pill.danger { background: rgba(239, 68, 68, 0.14); color: var(--danger, #EF4444); border-color: transparent; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--bg-surface-soft, #FAFBFD);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted, #666D7A);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .tab-btn:hover { color: var(--text-primary, #1B1E24); }
+    .tab-btn.active {
+      background: var(--primary-bg, #1B1E24);
+      color: var(--primary-text, #FFFFFF);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted, #666D7A);
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, #FAFBFD);
+      color: var(--text-primary, #1B1E24);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    textarea {
+      font-family: var(--font-mono, Consolas, monospace);
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 140px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent, #2563EB);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, #FAFBFD);
+      color: var(--text-primary, #1B1E24);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-strong, #D2D7E0); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--primary-bg, #1B1E24);
+      color: var(--primary-text, #FFFFFF);
+      border-color: transparent;
+    }
+    .btn.accent {
+      background: var(--accent, #2563EB);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger, #EF4444);
+      border-color: transparent;
+    }
+
+    .hidden { display: none !important; }
+    .mem-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .mem-layout { grid-template-columns: 1fr; }
+    }
+    .mem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .mem-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-surface-soft, #FAFBFD);
+      color: var(--text-primary, #1B1E24);
+      cursor: pointer;
+      font-size: 12px;
+      text-align: left;
+    }
+    .mem-item:hover { border-color: var(--border-strong, #D2D7E0); }
+    .mem-item.active {
+      border-color: var(--accent, #2563EB);
+      background: var(--accent-soft, rgba(37, 99, 235, 0.1));
+      font-weight: 600;
+    }
+    .mem-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mem-tag {
+      font-size: 10.5px;
+      color: var(--text-faint, #8C95A4);
+      flex-shrink: 0;
+    }
+    .qr-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, #FAFBFD);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+    .qr-svg-wrap {
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      display: inline-flex;
+    }
+    .mono-box {
+      font-family: var(--font-mono, Consolas, monospace);
+      font-size: 12px;
+      background: var(--bg-subtle, #F1F3F6);
+      padding: 7px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .asset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle, #F1F3F6);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Top live status -->
+  <div class="card">
+    <div class="row-between">
+      <div>
+        <h2 class="title">AGY 个人档案与记忆库</h2>
+        <p class="desc" id="topSub">正在连接本地插件服务...</p>
+      </div>
+      <div class="row">
+        <span class="pill" id="daemonPill">检测中</span>
+        <span class="pill" id="vaultPill">档案未检查</span>
+      </div>
+    </div>
+    <div class="card-soft hidden" id="offlineNotice">
+      <div class="title" style="font-size:13px;">后台服务当前未运行</div>
+      <p class="desc">请先点击本页上方的【启动】按钮，或打开 Antigravity 让插件自动挂载后，即可在此管理个人档案、密码与长期记忆。（下方「交互与偏好」仍可离线保存）</p>
+      <div><button class="btn primary" id="btnRetryConnect">重新检测服务</button></div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="profile">个人档案</button>
+    <button class="tab-btn" data-tab="memories">记忆库管理</button>
+    <button class="tab-btn" data-tab="security">安全与密码</button>
+    <button class="tab-btn" data-tab="prefs">交互与偏好</button>
+  </div>
+
+  <!-- TAB 1: PROFILE -->
+  <section id="tab-profile" class="card">
+    <!-- Uninitialized onboarding -->
+    <div id="profile-uninit" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card-soft">
+        <div class="title" style="font-size:13.5px;">👋 欢迎使用加密个人档案库（首次建立引导）</div>
+        <p class="desc">您的姓名、学号、联系方式、经历和证件照都会使用升级后的高强度加密保存在插件专属目录里，平时硬盘上只有密文；在聊天中需要用时，会在聊天消息下方弹出密码框，输入后仅在内存里临时解密。</p>
+        <p class="desc">💡 <strong>不会手动填那么多字段？</strong> 直接在 Antigravity 聊天里把简历、成绩单、报名表等文件发给 AI，对它说「帮我整理建立个人档案」，AI 整理好后就会在聊天下方弹出确认设密卡片！</p>
+      </div>
+
+      <div id="legacyImportCard" class="card-soft">
+        <div class="row-between">
+          <div>
+            <div class="title" style="font-size:13px;">导入原有个人档案（旧版 vault.enc）</div>
+            <p class="desc" id="legacyHint">支持直接检测原 user-profile 技能的 vault.enc，或手动选择本地 .enc 文件一键升级导入。</p>
+          </div>
+          <span class="pill ok hidden" id="legacyFoundBadge">已检测到原 vault.enc</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>旧版档案密码（或原救援密钥）</label>
+            <input type="password" id="legacyOldPwd" placeholder="输入原 vault.enc 密码" />
+          </div>
+          <div class="field">
+            <label>新密码（留空则沿用原密码）</label>
+            <input type="password" id="legacyNewPwd" placeholder="可选，至少 4 位" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn accent" id="btnImportAuto">一键导入原位置档案</button>
+          <label class="btn" style="display:inline-flex;align-items:center;gap:6px;">
+            选择其他 .enc 文件导入
+            <input type="file" id="legacyFileInput" accept=".enc" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card-soft">
+        <div class="title" style="font-size:13px;">从零创建新档案</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>设置金库主密码（至少 4 位）</label>
+            <input type="password" id="initPwd1" placeholder="请输入主密码" />
+          </div>
+          <div class="field">
+            <label>再次确认主密码</label>
+            <input type="password" id="initPwd2" placeholder="请再次输入" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>姓名（可选，创建后随时补充）</label><input type="text" id="initName" placeholder="例如：张三" /></div>
+          <div class="field"><label>常用邮箱 / 手机（可选）</label><input type="text" id="initContact" placeholder="例如：example@mail.com" /></div>
+        </div>
+        <div><button class="btn primary" id="btnInitVault">创建加密个人档案库</button></div>
+      </div>
+    </div>
+
+    <!-- Newly created recovery key banner -->
+    <div id="recoveryRevealBox" class="card-soft hidden">
+      <div class="row-between">
+        <div class="title" style="font-size:13px;">🔑 请立即保存您的一次性恢复密钥</div>
+        <button class="btn" id="btnCloseRecReveal">我已保存</button>
+      </div>
+      <p class="desc">忘记密码时，可用此恢复密钥（或已绑定的手机身份验证器 App）找回全部档案，切勿泄露给他人。</p>
+      <div class="mono-box" id="recoveryRevealText"></div>
+      <div><button class="btn primary" id="btnCopyRecReveal">复制恢复密钥</button></div>
+    </div>
+
+    <!-- Locked state -->
+    <div id="profile-locked" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="title">🔒 个人档案处于加密锁定状态</div>
+      <p class="desc">输入主密码（或恢复密钥）可在内存中临时解锁并查看/编辑您的全部档案信息。</p>
+      <div class="row">
+        <div style="flex:1;min-width:200px;"><input type="password" id="unlockPwdInput" placeholder="输入主密码或恢复密钥" /></div>
+        <button class="btn primary" id="btnUnlockNow">在内存中解锁</button>
+        <button class="btn" id="btnPreviewCdpCard">在聊天窗口测试弹出解锁卡片</button>
+      </div>
+    </div>
+
+    <!-- Unlocked profile editor -->
+    <div id="profile-unlocked" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="row-between">
+        <div>
+          <div class="title">🟢 档案已解锁（仅保存在内存中）</div>
+          <p class="desc" id="unlockRemText">编辑完成后点击保存，会直接以加密形式写入本地文件。</p>
+        </div>
+        <div class="row">
+          <button class="btn accent" id="btnSaveProfile">保存加密档案</button>
+          <button class="btn danger" id="btnLockNow">立即锁定</button>
+        </div>
+      </div>
+
+      <div class="card-soft">
+        <div class="title" style="font-size:13px;">基础信息</div>
+        <div class="grid-2" id="basicFieldsGrid">
+          <div class="field"><label>姓名</label><input type="text" data-p="basic.name" /></div>
+          <div class="field"><label>性别</label><input type="text" data-p="basic.gender" /></div>
+          <div class="field"><label>出生年月</label><input type="text" data-p="basic.birth" /></div>
+          <div class="field"><label>民族</label><input type="text" data-p="basic.ethnicity" /></div>
+          <div class="field"><label>政治面貌</label><input type="text" data-p="basic.politicalStatus" /></div>
+          <div class="field"><label>籍贯 / 户籍</label><input type="text" data-p="basic.hometown" /></div>
+          <div class="field"><label>学号 / 工号</label><input type="text" data-p="basic.studentId" /></div>
+          <div class="field"><label>身份证号（加密存储）</label><input type="text" data-p="basic.idNumber" /></div>
+        </div>
+      </div>
+
+      <div class="card-soft">
+        <div class="title" style="font-size:13px;">联系方式</div>
+        <div class="grid-2">
+          <div class="field"><label>手机号</label><input type="text" data-p="contact.phone" /></div>
+          <div class="field"><label>电子邮箱</label><input type="text" data-p="contact.email" /></div>
+          <div class="field"><label>微信号 / QQ</label><input type="text" data-p="contact.social" /></div>
+          <div class="field"><label>通信地址</label><input type="text" data-p="contact.address" /></div>
+        </div>
+      </div>
+
+      <div class="card-soft">
+        <div class="title" style="font-size:13px;">个人简介与自我评价</div>
+        <textarea id="pfBio" rows="3" placeholder="可用于简历、奖学金申请表中的个人陈述..."></textarea>
+      </div>
+
+      <div class="card-soft">
+        <div class="row-between">
+          <div class="title" style="font-size:13px;">Markdown 档案全文（供 AI 填写表格与撰写简历使用）</div>
+          <button class="btn" id="btnSyncMdFromFields">根据上方表单自动刷新摘要</button>
+        </div>
+        <textarea id="pfMarkdown" rows="8"></textarea>
+      </div>
+
+      <div class="card-soft">
+        <div class="row-between">
+          <div>
+            <div class="title" style="font-size:13px;">加密附件（如证件照 photo.jpg、签名 signature.jpg）</div>
+            <p class="desc">图片同样加密保存在档案文件里，填表需要贴照片时由 AI 按需取出。</p>
+          </div>
+          <label class="btn">
+            上传证件照 / 签名
+            <input type="file" id="assetUploadInput" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div class="row" id="assetListWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MEMORIES -->
+  <section id="tab-memories" class="card hidden">
+    <div class="row-between">
+      <div>
+        <div class="title">长期记忆库（模仿 Codex 分层记忆）</div>
+        <p class="desc" id="memStatsText">正在加载记忆文件列表...</p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnNewMemNote">+ 新建记忆笔记</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="flex:1;min-width:200px;"><input type="text" id="memSearchInput" placeholder="搜索历史记忆、偏好、项目经验..." /></div>
+      <button class="btn" id="btnMemSearch">搜索</button>
+      <button class="btn hidden" id="btnMemClearSearch">清除筛选</button>
+    </div>
+
+    <div id="newNoteBox" class="card-soft hidden">
+      <div class="row">
+        <div style="flex:1;min-width:180px;"><input type="text" id="newNoteTitle" placeholder="输入笔记标题，例如：文档排版习惯" /></div>
+        <button class="btn accent" id="btnCreateNoteConfirm">创建并编辑</button>
+        <button class="btn" id="btnCreateNoteCancel">取消</button>
+      </div>
+    </div>
+
+    <div class="mem-layout">
+      <div class="mem-list" id="memFileList"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row-between">
+          <div class="title" style="font-size:13px;" id="memEditorTitle">请选择左侧记忆文件</div>
+          <div class="row">
+            <button class="btn danger hidden" id="btnMemDelete">删除文件</button>
+            <button class="btn accent" id="btnMemSave" disabled>保存修改</button>
+          </div>
+        </div>
+        <textarea id="memEditorContent" rows="14" placeholder="选择记忆文件后即可在此直接阅读或编写修改..."></textarea>
+        <p class="desc" id="memFileHint">提示：`memory_summary.md` 会在每次开启新对话时自动注入给 AI，建议保持精炼；`MEMORY.md` 与 `rollout_summaries/` 用于存放详细索引和历史记录。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SECURITY -->
+  <section id="tab-security" class="card hidden">
+    <div class="card-soft">
+      <div class="title" style="font-size:13.5px;">🔑 修改当前主密码</div>
+      <div class="grid-2">
+        <div class="field"><label>原密码</label><input type="password" id="chgOldPwd" placeholder="输入当前主密码" /></div>
+        <div class="field"><label>新密码（至少 4 位）</label><input type="password" id="chgNewPwd" placeholder="输入新密码" /></div>
+      </div>
+      <div class="field hidden" id="chgTotpRow">
+        <label>身份验证器 App 6 位动态码（已绑定验证器时必填）</label>
+        <input type="text" id="chgTotpCode" placeholder="输入手机验证器上显示的 6 位数字" maxlength="6" />
+      </div>
+      <div><button class="btn primary" id="btnChangePwd">确认修改密码</button></div>
+    </div>
+
+    <div class="card-soft">
+      <div class="row-between">
+        <div>
+          <div class="title" style="font-size:13.5px;">📱 手机动态口令验证器（免手机号验证）</div>
+          <p class="desc">使用标准 6 位动态口令协议，支持 <strong>Microsoft Authenticator（微软验证器）</strong>、<strong>Google Authenticator（谷歌验证器）</strong>、<strong>苹果「密码」App / iCloud 钥匙串</strong>、<strong>1Password</strong>、<strong>Bitwarden</strong>、<strong>Authy</strong>、<strong>2FAS</strong>、<strong>KeePass</strong> 等任意常见验证器软件，绑定后可用于修改和找回密码。</p>
+        </div>
+        <span class="pill" id="totpStatusPill">未绑定</span>
+      </div>
+
+      <div id="totpBindArea" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row">
+          <div style="flex:1;min-width:180px;"><input type="password" id="totpBindPwd" placeholder="先输入主密码以生成绑定二维码" /></div>
+          <button class="btn accent" id="btnBeginTotp">生成绑定二维码</button>
+        </div>
+        <div id="totpQrPanel" class="qr-box hidden">
+          <div class="qr-svg-wrap" id="totpQrSvgWrap"></div>
+          <div style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:8px;">
+            <div class="desc">用手机打开任意支持动态验证码的 App（如 <strong>微软验证器、谷歌验证器、苹果「密码」、1Password、Bitwarden、Authy</strong> 等）扫描左侧二维码，或手动复制下方密钥添加账户：</div>
+            <div class="mono-box" id="totpSecretText"></div>
+            <label class="row" style="font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="totpAllowOnlyCheck" />
+              <span>允许在忘记密码且丢失恢复密钥时，仅凭手机验证器 6 位动态码重置密码（更方便；不勾选则需同时输入恢复密钥，安全性更高）</span>
+            </label>
+            <div class="row">
+              <input type="text" id="totpConfirmCode" placeholder="输入 App 里显示的 6 位数字" maxlength="6" style="max-width:180px;" />
+              <button class="btn primary" id="btnConfirmTotp">验证并完成绑定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="totpManageArea" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="grid-2">
+          <div class="field"><label>主密码（修改验证器设置时验证）</label><input type="password" id="totpMgrPwd" placeholder="输入主密码" /></div>
+          <div class="field"><label>6 位动态码（解绑时需要）</label><input type="text" id="totpMgrCode" placeholder="例如 123456" maxlength="6" /></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnToggleTotpOnly">切换「允许仅凭验证器找回」开关</button>
+          <button class="btn danger" id="btnDisableTotp">解绑身份验证器</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-soft">
+      <div class="title" style="font-size:13.5px;">🆘 忘记原密码？身份验证重置</div>
+      <p class="desc">提供三种免手机号找回方式：① 填写恢复密钥（若已绑定验证器需同时填 6 位动态码）；② 若已开启「允许仅凭验证器找回」，可不填恢复密钥直接用 6 位动态码重置；③ 全部遗忘时清空旧档案重新开始。</p>
+      <div class="grid-2">
+        <div class="field"><label>恢复密钥（仅用验证器找回时可留空）</label><input type="text" id="rstRecoveryKey" placeholder="AGY3-XXXX-XXXX-..." /></div>
+        <div class="field"><label>手机验证器 6 位动态码</label><input type="text" id="rstTotpCode" placeholder="6 位数字" maxlength="6" /></div>
+      </div>
+      <div class="field"><label>设置新主密码（至少 4 位）</label><input type="password" id="rstNewPwd" placeholder="输入新的主密码" /></div>
+      <div class="row">
+        <button class="btn primary" id="btnResetWithRec">验证身份并重设密码（保留全部档案）</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border-hairline,#E8EAEF);margin:4px 0;" />
+      <div class="row">
+        <input type="text" id="destroyConfirmInput" placeholder="全部遗忘？输入“确认清空旧档案”" style="max-width:260px;" />
+        <button class="btn danger" id="btnDestroyVault">清空旧档案并重置</button>
+      </div>
+    </div>
+
+    <div class="card-soft">
+      <div class="row-between">
+        <div>
+          <div class="title" style="font-size:13.5px;">🔐 重新生成恢复密钥 &amp; 加密备份</div>
+          <p class="desc">可导出加密后的 vault.agv3 文件做冷备份（导出的文件依然是加密的，没有密码无法打开）。</p>
+        </div>
+        <button class="btn" id="btnExportEncBackup">下载加密备份 (.agv3)</button>
+      </div>
+      <div class="row">
+        <input type="password" id="regenPwdInput" placeholder="输入主密码以重新生成恢复密钥" style="max-width:260px;" />
+        <button class="btn" id="btnRegenRecovery">重新生成恢复密钥</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PREFERENCES -->
+  <section id="tab-prefs" class="card hidden">
+    <div class="field">
+      <label>在 Antigravity 中弹出密码解锁卡片的位置</label>
+      <select id="prefPlacement">
+        <option value="chat-below">优先在聊天消息下方弹出交互卡片（推荐，无对话时自动浮在空白处）</option>
+        <option value="above-input">固定在聊天输入框上方弹出</option>
+        <option value="floating">仅悬浮在窗口右下角空白处</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>密码解锁后在内存中保持有效的时长（分钟）</label>
+        <input type="number" id="prefUnlockMins" min="1" max="240" value="15" />
+      </div>
+      <div class="field">
+        <label>AI 等待您在卡片输入密码的超时时间（秒）</label>
+        <input type="number" id="prefWaitSecs" min="10" max="120" value="45" />
+      </div>
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div class="title" style="font-size:13px;">每次开启新对话自动加载核心记忆摘要</div>
+        <div class="desc">把 memory_summary.md 自动送入新会话开场，让 AI 记住你的习惯与历史经验。</div>
+      </div>
+      <input type="checkbox" id="prefInjectMem" checked />
+    </div>
+
+    <div class="field">
+      <label>每次自动加载记忆摘要的字数上限</label>
+      <input type="number" id="prefInjectChars" min="400" max="20000" step="200" value="4000" />
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div class="title" style="font-size:13px;">复杂任务结束时自动提醒 AI 沉淀记忆</div>
+        <div class="desc">当 AI 连续执行多个操作步骤收尾时，自动提醒它检查要不要把新习惯或避坑经验记进记忆库；平时简单聊天不打扰。</div>
+      </div>
+      <input type="checkbox" id="prefAutoConsolidate" checked />
+    </div>
+
+    <div class="field">
+      <label>触发自动提醒沉淀的最少操作步数（默认 5 步）</label>
+      <input type="number" id="prefAutoThreshold" min="2" max="30" value="5" />
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div class="title" style="font-size:13px;">尚未建立个人档案时显示首次引导提示</div>
+        <div class="desc">如果已经不再提示过，可重新勾选开启引导卡片。</div>
+      </div>
+      <input type="checkbox" id="prefShowOnboarding" checked />
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="btnSavePrefs">保存偏好设置</button>
+    </div>
+
+    <div class="card-soft">
+      <div class="title" style="font-size:12.5px;">数据存储位置说明</div>
+      <div class="desc" id="storagePathInfo">加密个人档案与长期记忆库均存储在插件专属数据目录，升级插件版本时会自动保留，不会丢失。</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEFAULT_PORT = 12525;
+  let currentSettings = {};
+  let currentOverview = null;
+  let currentProfile = null;
+  let currentAssets = [];
+  let selectedMemPath = '';
+  let pendingTotpSecret = '';
+  let isRunning = false;
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg, tone = 'info') => {
+    try { window.AGYPluginSettings?.toast?.(String(msg || ''), tone); } catch {}
+  };
+  const resize = () => {
+    try { window.AGYPluginSettings?.resize?.(); } catch {}
+  };
+
+  // --- Minimal Pure-JS Offline QR Code SVG Generator (ISO/IEC 18004 Byte Mode, ECC Level L, Ver 1-9) ---
+  const QR_EC_L = [null,
+    [1,19,7],[1,34,10],[1,55,15],[1,80,20],[1,108,26],[2,68,18],[2,78,20],[2,97,24],[2,116,30]
+  ];
+  const ALIGN_POS = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46]];
+
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  (() => {
+    let x = 1;
+    for (let i = 0; i < 255; i += 1) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i += 1) GF_EXP[i] = GF_EXP[i - 255];
+  })();
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  function rsGenPoly(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i += 1) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j += 1) {
+        next[j] ^= p[j];
+        next[j + 1] ^= gfMul(p[j], GF_EXP[i]);
+      }
+      p = next;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const res = new Uint8Array(data.length + ecLen);
+    res.set(data);
+    for (let i = 0; i < data.length; i += 1) {
+      const factor = res[i];
+      if (factor !== 0) {
+        for (let j = 0; j < gen.length; j += 1) {
+          res[i + j] ^= gfMul(gen[j], factor);
+        }
+      }
+    }
+    return res.slice(data.length);
+  }
+  function makeQrSvg(text, cellPx = 4) {
+    const bytes = new TextEncoder().encode(text);
+    let ver = 1;
+    for (; ver <= 9; ver += 1) {
+      const [blocks, dataPerBlock] = QR_EC_L[ver];
+      const capBytes = Math.floor((blocks * dataPerBlock * 8 - 4 - 8) / 8);
+      if (bytes.length <= capBytes) break;
+    }
+    if (ver > 9) return '<div class="desc">二维码内容过长，请使用下方手动密钥绑定</div>';
+    const [blocks, dataPerBlock, ecPerBlock] = QR_EC_L[ver];
+    const totalDataBytes = blocks * dataPerBlock;
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i -= 1) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, ver >= 10 ? 16 : 8);
+    for (const b of bytes) pushBits(b, 8);
+    for (let i = 0; i < 4 && bits.length < totalDataBytes * 8; i += 1) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const codewords = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0;
+      for (let j = 0; j < 8; j += 1) v = (v << 1) | bits[i + j];
+      codewords.push(v);
+    }
+    let padToggle = 0;
+    while (codewords.length < totalDataBytes) {
+      codewords.push(padToggle ? 0x11 : 0xec);
+      padToggle ^= 1;
+    }
+    const dataBlocks = [];
+    const ecBlocks = [];
+    for (let b = 0; b < blocks; b += 1) {
+      const slice = codewords.slice(b * dataPerBlock, (b + 1) * dataPerBlock);
+      dataBlocks.push(slice);
+      ecBlocks.push(Array.from(rsEncode(slice, ecPerBlock)));
+    }
+    const finalBytes = [];
+    for (let i = 0; i < dataPerBlock; i += 1) for (let b = 0; b < blocks; b += 1) finalBytes.push(dataBlocks[b][i]);
+    for (let i = 0; i < ecPerBlock; i += 1) for (let b = 0; b < blocks; b += 1) finalBytes.push(ecBlocks[b][i]);
+
+    const size = ver * 4 + 17;
+    const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const fixed = Array.from({ length: size }, () => new Uint8Array(size));
+    const setMod = (r, c, v, isFixed = true) => {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      mat[r][c] = v ? 1 : 0;
+      if (isFixed) fixed[r][c] = 1;
+    };
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr += 1) {
+        for (let dc = -1; dc <= 7; dc += 1) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || c < 0 || r >= size || c >= size) continue;
+          const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setMod(r, c, on ? 1 : 0, true);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+    const ap = ALIGN_POS[ver];
+    for (const r of ap) {
+      for (const c of ap) {
+        if (fixed[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr += 1) {
+          for (let dc = -2; dc <= 2; dc += 1) {
+            const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+            setMod(r + dr, c + dc, on ? 1 : 0, true);
+          }
+        }
+      }
+    }
+    for (let i = 8; i < size - 8; i += 1) {
+      if (!fixed[6][i]) setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+      if (!fixed[i][6]) setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+    }
+    setMod(size - 8, 8, 1, true);
+    for (let i = 0; i < 9; i += 1) {
+      if (!fixed[8][i]) fixed[8][i] = 1;
+      if (!fixed[i][8]) fixed[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i += 1) {
+      fixed[8][size - 1 - i] = 1;
+      fixed[size - 1 - i][8] = 1;
+    }
+    if (ver >= 7) {
+      for (let i = 0; i < 6; i += 1) {
+        for (let j = 0; j < 3; j += 1) {
+          fixed[size - 11 + j][i] = 1;
+          fixed[i][size - 11 + j] = 1;
+        }
+      }
+    }
+    let bitIdx = 0;
+    const totalBits = finalBytes.length * 8;
+    let dir = -1;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col -= 1;
+      for (let i = 0; i < size; i += 1) {
+        const r = dir === -1 ? size - 1 - i : i;
+        for (let dc = 0; dc < 2; dc += 1) {
+          const c = col - dc;
+          if (fixed[r][c]) continue;
+          const b = bitIdx < totalBits ? ((finalBytes[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1) : 0;
+          bitIdx += 1;
+          const mask = ((r + c) % 2) === 0 ? 1 : 0; // Mask 0
+          mat[r][c] = b ^ mask;
+        }
+      }
+      dir = -dir;
+    }
+    // Format info for ECC L (01) + Mask 0 (000) => 01000 => BCH encoded with 0x5412 => 0x77c4 (111011111000100)
+    const fmt = 0x77c4;
+    const fmtBits = [];
+    for (let i = 14; i >= 0; i -= 1) fmtBits.push((fmt >>> i) & 1);
+    const coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const coords2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+    for (let i = 0; i < 15; i += 1) {
+      mat[coords1[i][0]][coords1[i][1]] = fmtBits[i];
+      mat[coords2[i][0]][coords2[i][1]] = fmtBits[i];
+    }
+    if (ver >= 7) {
+      // Version info BCH(18,6)
+      let v = ver << 12;
+      let g = 0x1f25 << 5;
+      for (let i = 17; i >= 12; i -= 1) {
+        if ((v >>> i) & 1) v ^= (0x1f25 << (i - 12));
+      }
+      const vInfo = (ver << 12) | v;
+      for (let i = 0; i < 18; i += 1) {
+        const bit = (vInfo >>> i) & 1;
+        const a = Math.floor(i / 3), b = i % 3;
+        mat[a][size - 11 + b] = bit;
+        mat[size - 11 + b][a] = bit;
+      }
+    }
+    const pad = 2;
+    const total = (size + pad * 2) * cellPx;
+    let rects = '';
+    for (let r = 0; r < size; r += 1) {
+      for (let c = 0; c < size; c += 1) {
+        if (mat[r][c] === 1) {
+          rects += `<rect x="${(c + pad) * cellPx}" y="${(r + pad) * cellPx}" width="${cellPx}" height="${cellPx}"/>`;
+        }
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}"><rect width="100%" height="100%" fill="#fff"/><g fill="#0f172a">${rects}</g></svg>`;
+  }
+
+  async function ensureBridgeKey() {
+    if (!currentSettings.localBridgeKey) {
+      const arr = new Uint8Array(24);
+      crypto.getRandomValues(arr);
+      currentSettings.localBridgeKey = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      try {
+        await window.AGYPluginSettings.save(currentSettings, { restartIfRunning: false, silent: true });
+      } catch {}
+    }
+    return currentSettings.localBridgeKey;
+  }
+
+  async function api(path, method = 'GET', body = null) {
+    const key = await ensureBridgeKey();
+    const res = await fetch(`http://127.0.0.1:${DEFAULT_PORT}${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-AGY-Bridge-Key': key,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `请求失败 (${res.status})`);
+    }
+    return data;
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    ['profile', 'memories', 'security', 'prefs'].forEach((t) => {
+      $(`tab-${t}`).classList.toggle('hidden', t !== name);
+    });
+    resize();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function setNestedValue(obj, pathStr, val) {
+    const [a, b] = pathStr.split('.');
+    if (!obj[a] || typeof obj[a] !== 'object') obj[a] = {};
+    obj[a][b] = val;
+  }
+  function getNestedValue(obj, pathStr) {
+    const [a, b] = pathStr.split('.');
+    return obj?.[a]?.[b] ?? '';
+  }
+
+  function renderAssetsList() {
+    const wrap = $('assetListWrap');
+    if (!currentAssets.length) {
+      wrap.innerHTML = '<span class="desc">暂无图片附件</span>';
+      return;
+    }
+    wrap.innerHTML = currentAssets.map((name) => `
+      <span class="asset-chip">
+        <span>🖼️ ${name}</span>
+        <button class="btn danger" style="padding:1px 7px;font-size:11px;" data-del-asset="${name}">删除</button>
+      </span>`).join('');
+    wrap.querySelectorAll('[data-del-asset]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const out = await api('/api/ui/vault/asset/delete', 'POST', { name: btn.getAttribute('data-del-asset') });
+          currentAssets = out.assets || [];
+          renderAssetsList();
+          toast('附件已从加密档案删除', 'ok');
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+    });
+  }
+
+  async function loadUnlockedProfile() {
+    const data = await api('/api/ui/vault/profile');
+    currentProfile = data.profile;
+    currentAssets = data.assets || [];
+    document.querySelectorAll('[data-p]').forEach((el) => {
+      el.value = getNestedValue(currentProfile, el.getAttribute('data-p'));
+    });
+    $('pfBio').value = currentProfile.bio || '';
+    $('pfMarkdown').value = data.markdown || '';
+    renderAssetsList();
+    resize();
+  }
+
+  function collectProfileFromDom() {
+    const next = JSON.parse(JSON.stringify(currentProfile || { basic: {}, contact: {}, education: [], experience: [], awards: [], custom: {} }));
+    document.querySelectorAll('[data-p]').forEach((el) => {
+      setNestedValue(next, el.getAttribute('data-p'), el.value.trim());
+    });
+    next.bio = $('pfBio').value;
+    return next;
+  }
+
+  function renderStateFromOverview(ov) {
+    currentOverview = ov;
+    const v = ov.vault;
+    const m = ov.memoryStats;
+    $('daemonPill').textContent = '后台运行中';
+    $('daemonPill').className = 'pill ok';
+    $('offlineNotice').classList.add('hidden');
+    $('topSub').textContent = `数据目录：${ov.dataDir} · 已连接页面：${ov.attachedPages}`;
+    $('storagePathInfo').textContent = `加密档案路径：${v.vaultPath} ；记忆库路径：${m.rootDir}`;
+    $('memStatsText').textContent = `共 ${m.totalFiles} 个记忆文件（会话归档 ${m.rolloutCount} 条 · 手写笔记 ${m.noteCount} 条）`;
+
+    $('legacyFoundBadge').classList.toggle('hidden', !v.hasLegacyVault);
+    $('btnImportAuto').classList.toggle('hidden', !v.hasLegacyVault);
+    $('chgTotpRow').classList.toggle('hidden', !v.hasTotp);
+    $('totpStatusPill').textContent = v.hasTotp ? (v.allowTotpOnlyReset ? '已绑定（允许单独找回）' : '已绑定（高安全模式）') : '未绑定';
+    $('totpStatusPill').className = v.hasTotp ? 'pill ok' : 'pill';
+    $('totpBindArea').classList.toggle('hidden', v.hasTotp);
+    $('totpManageArea').classList.toggle('hidden', !v.hasTotp);
+
+    const unlockedHint = v.unlocked
+      ? '当前已解锁，可留空直接操作（或输入主密码校验）'
+      : '先输入当前主密码';
+    $('totpBindPwd').placeholder = unlockedHint;
+    $('totpMgrPwd').placeholder = unlockedHint;
+    $('regenPwdInput').placeholder = v.unlocked ? '当前已解锁，可留空直接生成' : '输入主密码以重新生成恢复密钥';
+
+    if (!v.initialized) {
+      $('vaultPill').textContent = '尚未建档';
+      $('vaultPill').className = 'pill warn';
+      $('profile-uninit').classList.remove('hidden');
+      $('profile-locked').classList.add('hidden');
+      $('profile-unlocked').classList.add('hidden');
+    } else if (!v.unlocked) {
+      $('vaultPill').textContent = '已加密锁定';
+      $('vaultPill').className = 'pill';
+      $('profile-uninit').classList.add('hidden');
+      $('profile-locked').classList.remove('hidden');
+      $('profile-unlocked').classList.add('hidden');
+    } else {
+      const mins = Math.ceil((v.remainingSeconds || 0) / 60);
+      $('vaultPill').textContent = `已内存解锁 (${mins}m)`;
+      $('vaultPill').className = 'pill ok';
+      $('unlockRemText').textContent = `当前仅在内存中解锁（剩余约 ${v.remainingSeconds} 秒自动锁定），修改后点击保存即可加密落盘。`;
+      $('profile-uninit').classList.add('hidden');
+      $('profile-locked').classList.add('hidden');
+      $('profile-unlocked').classList.remove('hidden');
+      void loadUnlockedProfile();
+    }
+    resize();
+  }
+
+  async function loadMemoriesList(filterHits = null) {
+    const res = await api('/api/ui/memories/list');
+    const files = res.files || [];
+    const hitMap = filterHits ? new Map(filterHits.map((h) => [h.relPath, h])) : null;
+    const shown = hitMap ? files.filter((f) => hitMap.has(f.relPath)) : files;
+
+    const labels = { summary: '核心摘要', index: '总索引', raw: '原始流水', note: '笔记', rollout: '归档' };
+    $('memFileList').innerHTML = shown.map((f) => `
+      <button class="mem-item ${f.relPath === selectedMemPath ? 'active' : ''}" data-mem-path="${f.relPath}">
+        <span class="mem-name">${f.name}</span>
+        <span class="mem-tag">${labels[f.category] || f.category}</span>
+      </button>`).join('') || '<div class="desc">没有匹配的记忆文件</div>';
+
+    $('memFileList').querySelectorAll('[data-mem-path]').forEach((btn) => {
+      btn.addEventListener('click', () => void openMemoryFile(btn.getAttribute('data-mem-path')));
+    });
+
+    if (!selectedMemPath && shown.length) {
+      await openMemoryFile(shown[0].relPath);
+    } else {
+      resize();
+    }
+  }
+
+  async function openMemoryFile(relPath) {
+    selectedMemPath = relPath;
+    document.querySelectorAll('.mem-item').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-mem-path') === relPath);
+    });
+    const res = await api(`/api/ui/memories/read?path=${encodeURIComponent(relPath)}`);
+    $('memEditorTitle').textContent = relPath;
+    $('memEditorContent').value = res.file.content || '';
+    $('btnMemSave').disabled = false;
+    const isCore = ['memory_summary.md', 'MEMORY.md', 'raw_memories.md'].includes(relPath);
+    $('btnMemDelete').classList.toggle('hidden', isCore);
+    resize();
+  }
+
+  async function refreshAll() {
+    try {
+      const ov = await api('/api/ui/overview');
+      renderStateFromOverview(ov);
+      await loadMemoriesList();
+    } catch (err) {
+      $('daemonPill').textContent = '未运行';
+      $('daemonPill').className = 'pill warn';
+      $('vaultPill').textContent = '等待服务启动';
+      $('topSub').textContent = '插件后台未启动或连接受限';
+      $('offlineNotice').classList.remove('hidden');
+      $('profile-uninit').classList.add('hidden');
+      $('profile-locked').classList.add('hidden');
+      $('profile-unlocked').classList.add('hidden');
+      resize();
+    }
+  }
+
+  // --- Profile Actions ---
+  $('btnRetryConnect').addEventListener('click', () => void refreshAll());
+
+  $('btnInitVault').addEventListener('click', async () => {
+    const p1 = $('initPwd1').value;
+    const p2 = $('initPwd2').value;
+    if (p1.length < 4) { toast('密码至少需要 4 位', 'warn'); return; }
+    if (p1 !== p2) { toast('两次密码输入不一致', 'warn'); return; }
+    try {
+      const res = await api('/api/ui/vault/init', 'POST', {
+        password: p1,
+        profile: {
+          basic: { name: $('initName').value.trim() },
+          contact: { email: $('initContact').value.trim() },
+        },
+      });
+      $('recoveryRevealText').textContent = res.recoveryKey;
+      $('recoveryRevealBox').classList.remove('hidden');
+      $('initPwd1').value = '';
+      $('initPwd2').value = '';
+      toast('加密个人档案库已建立！请务必保存恢复密钥', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnImportAuto').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/ui/vault/import-legacy', 'POST', {
+        legacyPassword: $('legacyOldPwd').value,
+        newPassword: $('legacyNewPwd').value,
+      });
+      $('recoveryRevealText').textContent = res.recoveryKey;
+      $('recoveryRevealBox').classList.remove('hidden');
+      $('legacyOldPwd').value = '';
+      $('legacyNewPwd').value = '';
+      toast('原档案导入并升级加密成功！', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('legacyFileInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const bytes = new Uint8Array(reader.result);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        const b64 = btoa(bin);
+        const res = await api('/api/ui/vault/import-legacy', 'POST', {
+          fileBase64: b64,
+          legacyPassword: $('legacyOldPwd').value,
+          newPassword: $('legacyNewPwd').value,
+        });
+        $('recoveryRevealText').textContent = res.recoveryKey;
+        $('recoveryRevealBox').classList.remove('hidden');
+        toast('指定 .enc 档案导入并升级成功！', 'ok');
+        await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  $('btnCopyRecReveal').addEventListener('click', () => {
+    navigator.clipboard?.writeText($('recoveryRevealText').textContent || '');
+    toast('恢复密钥已复制到剪贴板', 'ok');
+  });
+  $('btnCloseRecReveal').addEventListener('click', () => {
+    $('recoveryRevealBox').classList.add('hidden');
+    resize();
+  });
+
+  $('btnUnlockNow').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/unlock', 'POST', { password: $('unlockPwdInput').value });
+      $('unlockPwdInput').value = '';
+      toast('个人档案已在内存中解锁', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+  $('unlockPwdInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('btnUnlockNow').click();
+  });
+
+  $('btnPreviewCdpCard').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/ui/cdp/preview-card', 'POST', {});
+      toast(res.delivered ? '已在 Antigravity 聊天界面弹出解锁卡片，请切过去查看！' : '当前未检测到活跃的 Antigravity 聊天窗口', res.delivered ? 'ok' : 'warn');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnLockNow').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/lock', 'POST', {});
+      toast('已清空内存密钥并重新上锁', 'info');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnSaveProfile').addEventListener('click', async () => {
+    try {
+      const next = collectProfileFromDom();
+      await api('/api/ui/vault/profile', 'POST', { profile: next, markdown: $('pfMarkdown').value });
+      toast('个人档案已加密保存', 'ok');
+      await loadUnlockedProfile();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnSyncMdFromFields').addEventListener('click', async () => {
+    try {
+      const next = collectProfileFromDom();
+      const saved = await api('/api/ui/vault/profile', 'POST', { profile: next, markdown: '' });
+      $('pfMarkdown').value = saved.markdown;
+      toast('已根据表单内容更新 Markdown 档案并保存', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('assetUploadInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api('/api/ui/vault/asset', 'POST', { name: file.name, base64: reader.result });
+        currentAssets = res.assets || [];
+        renderAssetsList();
+        toast(`已加密存入附件：${file.name}`, 'ok');
+      } catch (err) { toast(err.message, 'error'); }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // --- Memory Actions ---
+  $('btnMemSearch').addEventListener('click', async () => {
+    const q = $('memSearchInput').value.trim();
+    if (!q) { $('btnMemClearSearch').click(); return; }
+    try {
+      const res = await api(`/api/ui/memories/search?q=${encodeURIComponent(q)}`);
+      $('btnMemClearSearch').classList.remove('hidden');
+      await loadMemoriesList(res.hits || []);
+    } catch (err) { toast(err.message, 'error'); }
+  });
+  $('btnMemClearSearch').addEventListener('click', async () => {
+    $('memSearchInput').value = '';
+    $('btnMemClearSearch').classList.add('hidden');
+    await loadMemoriesList();
+  });
+
+  $('btnNewMemNote').addEventListener('click', () => {
+    $('newNoteBox').classList.remove('hidden');
+    $('newNoteTitle').focus();
+    resize();
+  });
+  $('btnCreateNoteCancel').addEventListener('click', () => {
+    $('newNoteBox').classList.add('hidden');
+    resize();
+  });
+  $('btnCreateNoteConfirm').addEventListener('click', async () => {
+    try {
+      const out = await api('/api/ui/memories/note', 'POST', { title: $('newNoteTitle').value.trim() || '新笔记' });
+      $('newNoteBox').classList.add('hidden');
+      $('newNoteTitle').value = '';
+      selectedMemPath = out.relPath;
+      await loadMemoriesList();
+      await openMemoryFile(out.relPath);
+      toast('已新建记忆笔记', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnMemSave').addEventListener('click', async () => {
+    if (!selectedMemPath) return;
+    try {
+      await api('/api/ui/memories/write', 'POST', { relPath: selectedMemPath, content: $('memEditorContent').value });
+      toast('记忆文件已保存', 'ok');
+      await loadMemoriesList();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnMemDelete').addEventListener('click', async () => {
+    if (!selectedMemPath) return;
+    try {
+      await api('/api/ui/memories/delete', 'POST', { relPath: selectedMemPath });
+      selectedMemPath = '';
+      $('memEditorContent').value = '';
+      $('memEditorTitle').textContent = '请选择左侧记忆文件';
+      $('btnMemSave').disabled = true;
+      $('btnMemDelete').classList.add('hidden');
+      toast('记忆文件已删除', 'info');
+      await loadMemoriesList();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  // --- Security Actions ---
+  $('btnChangePwd').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/password/change', 'POST', {
+        oldPassword: $('chgOldPwd').value,
+        newPassword: $('chgNewPwd').value,
+        totpCode: $('chgTotpCode').value,
+      });
+      $('chgOldPwd').value = '';
+      $('chgNewPwd').value = '';
+      $('chgTotpCode').value = '';
+      toast('主密码修改成功！', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnBeginTotp').addEventListener('click', async () => {
+    const btn = $('btnBeginTotp');
+    const pwd = $('totpBindPwd').value;
+    if (!currentOverview?.vault?.initialized) {
+      toast('请先在“个人档案”页创建或导入档案，然后再绑定验证器', 'warn');
+      return;
+    }
+    if (!pwd && !currentOverview?.vault?.unlocked) {
+      toast('请先输入主密码（或先在“个人档案”页解锁金库）', 'warn');
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const res = await api('/api/ui/vault/totp/begin', 'POST', { password: pwd });
+      pendingTotpSecret = res.secret;
+      $('totpSecretText').textContent = res.secret;
+      $('totpQrSvgWrap').innerHTML = makeQrSvg(res.otpauthUri, 4);
+      $('totpQrPanel').classList.remove('hidden');
+      resize();
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btnConfirmTotp').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/totp/confirm', 'POST', {
+        password: $('totpBindPwd').value,
+        secret: pendingTotpSecret,
+        totpCode: $('totpConfirmCode').value,
+        allowTotpOnlyReset: $('totpAllowOnlyCheck').checked,
+      });
+      $('totpBindPwd').value = '';
+      $('totpConfirmCode').value = '';
+      $('totpQrPanel').classList.add('hidden');
+      pendingTotpSecret = '';
+      toast('身份验证器 App 绑定成功！', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnToggleTotpOnly').addEventListener('click', async () => {
+    try {
+      const nextFlag = !currentOverview?.vault?.allowTotpOnlyReset;
+      await api('/api/ui/vault/totp/policy', 'POST', {
+        password: $('totpMgrPwd').value,
+        allowTotpOnlyReset: nextFlag,
+      });
+      $('totpMgrPwd').value = '';
+      toast(nextFlag ? '已开启「允许仅凭验证器找回」' : '已切换为「高安全模式（需恢复密钥+验证器）」', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnDisableTotp').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/totp/disable', 'POST', {
+        password: $('totpMgrPwd').value,
+        totpCode: $('totpMgrCode').value,
+      });
+      $('totpMgrPwd').value = '';
+      $('totpMgrCode').value = '';
+      toast('已解绑身份验证器', 'info');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnResetWithRec').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/reset-with-recovery', 'POST', {
+        recoveryKey: $('rstRecoveryKey').value,
+        totpCode: $('rstTotpCode').value,
+        newPassword: $('rstNewPwd').value,
+      });
+      $('rstRecoveryKey').value = '';
+      $('rstTotpCode').value = '';
+      $('rstNewPwd').value = '';
+      toast('身份验证成功！已重置新密码并保留全部档案', 'ok');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnDestroyVault').addEventListener('click', async () => {
+    try {
+      await api('/api/ui/vault/destroy-reset', 'POST', { confirmText: $('destroyConfirmInput').value });
+      $('destroyConfirmInput').value = '';
+      toast('旧加密档案已清空，您现在可以重新设置密码并建档', 'info');
+      await refreshAll();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnRegenRecovery').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/ui/vault/recovery/regenerate', 'POST', { password: $('regenPwdInput').value });
+      $('regenPwdInput').value = '';
+      $('recoveryRevealText').textContent = res.recoveryKey;
+      $('recoveryRevealBox').classList.remove('hidden');
+      switchTab('profile');
+      toast('已生成新的恢复密钥，请妥善保存', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('btnExportEncBackup').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/ui/vault/export-encrypted');
+      const bin = Uint8Array.from(atob(res.base64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bin], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.filename || 'vault.agv3';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('已导出加密备份文件 vault.agv3', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  // --- Preferences ---
+  function applyPrefsToDom(s) {
+    $('prefPlacement').value = s.cardPlacement || 'chat-below';
+    $('prefUnlockMins').value = s.unlockMinutes || 15;
+    $('prefWaitSecs').value = s.waitUnlockSeconds || 45;
+    $('prefInjectMem').checked = s.injectMemoryOnSessionStart !== false;
+    $('prefInjectChars').value = s.memoryInjectMaxChars || 4000;
+    $('prefAutoConsolidate').checked = s.autoConsolidateMemory !== false;
+    $('prefAutoThreshold').value = s.autoConsolidateThreshold || 5;
+    $('prefShowOnboarding').checked = s.showOnboarding !== false && !s.onboardingDismissed;
+  }
+
+  $('btnSavePrefs').addEventListener('click', async () => {
+    const showOnboard = $('prefShowOnboarding').checked;
+    const next = {
+      ...currentSettings,
+      cardPlacement: $('prefPlacement').value,
+      unlockMinutes: Math.max(1, Math.min(240, Number($('prefUnlockMins').value || 15))),
+      waitUnlockSeconds: Math.max(10, Math.min(120, Number($('prefWaitSecs').value || 45))),
+      injectMemoryOnSessionStart: $('prefInjectMem').checked,
+      memoryInjectMaxChars: Math.max(400, Math.min(20000, Number($('prefInjectChars').value || 4000))),
+      autoConsolidateMemory: $('prefAutoConsolidate').checked,
+      autoConsolidateThreshold: Math.max(2, Math.min(30, Number($('prefAutoThreshold').value || 5))),
+      showOnboarding: showOnboard,
+      onboardingDismissed: !showOnboard,
+    };
+    try {
+      await window.AGYPluginSettings.save(next, { restartIfRunning: false, silent: true });
+      currentSettings = next;
+      toast('偏好设置已保存（即时热生效，无需重启插件）', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  if (window.AGYPluginSettings) {
+    window.AGYPluginSettings.onReady(async ({ settings, running }) => {
+      currentSettings = settings || {};
+      isRunning = Boolean(running);
+      applyPrefsToDom(currentSettings);
+      await ensureBridgeKey();
+      await refreshAll();
+    });
+    window.AGYPluginSettings.onChange((s) => {
+      currentSettings = s || {};
+      applyPrefsToDom(currentSettings);
+    });
+  }
+})();
+</script>
+</body>
+</html>

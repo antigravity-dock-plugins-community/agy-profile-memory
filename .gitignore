@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+*.pid
+*.pid.json
+runtime-daemon.json
+settings.json
+.DS_Store
+Thumbs.db
