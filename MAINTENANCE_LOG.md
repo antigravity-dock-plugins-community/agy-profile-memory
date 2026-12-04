@@ -1,5 +1,23 @@
 # Maintenance Log - `haoan33.agy-profile-memory`
 
+## [v1.0.7] - 2026-12-05 00:49
+
+### Summary
+- 修复多步骤任务自动记忆提醒在回复结束后通过 `Stop` 钩子强行续跑导致产生“小尾巴”并把正文折叠隐藏进「已工作 X 分钟」的问题。
+- 改为通过 `PreInvocation` 钩子在 AI 输出正式答复**之前**悄悄注入记忆评估提醒；`Stop` 钩子仅负责清理本轮计数状态并直接放行结束，确保不再截断或遮挡主回复正文，同时跨轮次通过 `lastUserInput` 变化自动隔离计数。
+
+### Files Changed
+- `scripts/hook-runner.mjs` — 新增 `handlePreInvocation` 钩子（按步数阈值每轮仅提醒一次、支持新用户消息自动重置计数），移除 `Stop` 续跑阻断逻辑（始终返回 `{}`）。
+- `lib/native-sync.js` — 在 `hooks.json` 中注册 `PostToolUse`、`PreInvocation` 与 `Stop` 钩子。
+- `settings.html` — 更新对应设置项标题与通俗说明文字。
+- `test/memory-and-mcp.test.js` — 更新测试以覆盖 `PreInvocation` 阈值触发、单轮去重、`lastUserInput` 换轮重置、`memory_*` 已写跳过及 `Stop` 永不阻断。
+- `package.json`, `agy-plugin.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.7`。
+
+### Verification
+- `node --test test/*.test.js` -> 6/6 tests passed (涵盖新增的 `PreInvocation` 提醒、`Stop` 放行与 daemon 生命周期测试)。
+- `node scripts/package.mjs` -> built `dist/haoan33.agy-profile-memory-v1.0.7.zip` (21 files, 87540 bytes, SHA-256 `9823b85db09ad8381beca1d89ca20d0c1d4ea95a128ecc76e321bf3287072227`)。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.7.zip"` -> `[NONE] 代码筛查通过，未发现敏感或高危行为 (已扫描 12 个代码文件)`。
+
 ## [v1.0.6] - 2026-12-03 23:40
 
 ### Summary

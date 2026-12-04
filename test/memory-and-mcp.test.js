@@ -83,76 +83,109 @@ test('Native AGY bundle sync, SessionStart hook, MCP stdio, and syntax validatio
     const hookOut = JSON.parse(hookRes.stdout.trim());
     assert.ok(hookOut.injectSteps[0].systemMessage.systemMessage.includes('用户偏好简洁白话回答'));
 
-    // Verify hooks.json includes PostToolUse & Stop by default
+    // Verify hooks.json includes PostToolUse, PreInvocation & Stop by default
     const hooksCfg = JSON.parse(fs.readFileSync(path.join(nativeDir, 'hooks.json'), 'utf8'));
     assert.ok(Array.isArray(hooksCfg['agy-profile-memory'].PostToolUse));
+    assert.ok(Array.isArray(hooksCfg['agy-profile-memory'].PreInvocation));
     assert.ok(Array.isArray(hooksCfg['agy-profile-memory'].Stop));
 
-    // Short task (< threshold 5) should NOT trigger Stop continuation
+    // Short task (< threshold 5) should NOT inject PreInvocation reminder and Stop never blocks
     for (let i = 0; i < 2; i += 1) {
       spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
         cwd: nativeDir,
-        input: JSON.stringify({ conversationId: 'conv-short', hookEventName: 'PostToolUse', toolCall: { name: 'run_command' } }),
+        input: JSON.stringify({ conversationId: 'conv-short', hookEventName: 'PostToolUse', lastUserInput: 'hello', toolCall: { name: 'run_command' } }),
         encoding: 'utf8',
         timeout: 5000,
       });
     }
+    const preShort = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+      cwd: nativeDir,
+      input: JSON.stringify({ conversationId: 'conv-short', hookEventName: 'PreInvocation', lastUserInput: 'hello' }),
+      encoding: 'utf8',
+      timeout: 5000,
+    }).stdout.trim());
+    assert.equal(preShort.injectSteps, undefined);
     const stopShort = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
       cwd: nativeDir,
-      input: JSON.stringify({ conversationId: 'conv-short', hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL', continuationActive: false }),
+      input: JSON.stringify({ conversationId: 'conv-short', hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL' }),
       encoding: 'utf8',
       timeout: 5000,
     }).stdout.trim());
     assert.equal(stopShort.decision, undefined);
 
-    // Multi-step task (>= 5 steps) SHOULD trigger Stop continuation once, then suppress if continuationActive=true
+    // Multi-step task (>= 5 steps) SHOULD inject PreInvocation reminder once before final reply, then stay quiet on Stop
     for (let i = 0; i < 5; i += 1) {
       spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
         cwd: nativeDir,
-        input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'PostToolUse', toolCall: { name: 'edit_file' } }),
+        input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'PostToolUse', lastUserInput: 'task A', toolCall: { name: 'edit_file' } }),
         encoding: 'utf8',
         timeout: 5000,
       });
     }
+    const preLong = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+      cwd: nativeDir,
+      input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'PreInvocation', lastUserInput: 'task A' }),
+      encoding: 'utf8',
+      timeout: 5000,
+    }).stdout.trim());
+    assert.ok(Array.isArray(preLong.injectSteps));
+    assert.ok(preLong.injectSteps[0].systemMessage.systemMessage.includes('memory_record_rollout'));
+
+    // Second PreInvocation in same turn must not duplicate reminder
+    const preSecond = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+      cwd: nativeDir,
+      input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'PreInvocation', lastUserInput: 'task A' }),
+      encoding: 'utf8',
+      timeout: 5000,
+    }).stdout.trim());
+    assert.equal(preSecond.injectSteps, undefined);
+
+    // Stop must NEVER block or force a post-reply continuation
     const stopLong = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
       cwd: nativeDir,
       input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL', continuationActive: false }),
       encoding: 'utf8',
       timeout: 5000,
     }).stdout.trim());
-    assert.equal(stopLong.decision, 'continue');
-    assert.ok(stopLong.reason.includes('memory_record_rollout'));
+    assert.equal(stopLong.decision, undefined);
 
-    const stopFollowup = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
-      cwd: nativeDir,
-      input: JSON.stringify({ conversationId: 'conv-long', hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL', continuationActive: true }),
-      encoding: 'utf8',
-      timeout: 5000,
-    }).stdout.trim());
-    assert.equal(stopFollowup.decision, undefined);
-
-    // Multi-step task where AI already saved memory should NOT trigger Stop continuation
+    // Multi-step task where AI already saved memory should NOT trigger PreInvocation reminder
     for (let i = 0; i < 5; i += 1) {
       spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
         cwd: nativeDir,
-        input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PostToolUse', toolCall: { name: 'run_command' } }),
+        input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PostToolUse', lastUserInput: 'task B', toolCall: { name: 'run_command' } }),
         encoding: 'utf8',
         timeout: 5000,
       });
     }
     spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
       cwd: nativeDir,
-      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PostToolUse', toolCall: { name: 'call_mcp_tool', args: { ToolName: 'memory_record_rollout' } } }),
+      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PostToolUse', lastUserInput: 'task B', toolCall: { name: 'call_mcp_tool', args: { ToolName: 'memory_record_rollout' } } }),
       encoding: 'utf8',
       timeout: 5000,
     });
-    const stopSaved = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+    const preSaved = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
       cwd: nativeDir,
-      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL', continuationActive: false }),
+      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PreInvocation', lastUserInput: 'task B' }),
       encoding: 'utf8',
       timeout: 5000,
     }).stdout.trim());
-    assert.equal(stopSaved.decision, undefined);
+    assert.equal(preSaved.injectSteps, undefined);
+
+    // Changing lastUserInput starts a new turn counter even without Stop
+    spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+      cwd: nativeDir,
+      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PostToolUse', lastUserInput: 'task C', toolCall: { name: 'run_command' } }),
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    const preNewTurn = JSON.parse(spawnSync(process.execPath, [path.join(nativeDir, 'scripts', 'hook-runner.mjs')], {
+      cwd: nativeDir,
+      input: JSON.stringify({ conversationId: 'conv-saved', hookEventName: 'PreInvocation', lastUserInput: 'task C' }),
+      encoding: 'utf8',
+      timeout: 5000,
+    }).stdout.trim());
+    assert.equal(preNewTurn.injectSteps, undefined);
 
     // Test MCP stdio server initialize + tools/list + memory_search
     const mcpProc = spawn(process.execPath, [path.join(PLUGIN_ROOT, 'scripts', 'mcp-server.mjs')], {

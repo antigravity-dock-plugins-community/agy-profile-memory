@@ -74,13 +74,41 @@ function isMemoryWriteToolCall(toolCall) {
   return false;
 }
 
+function getEmptyTurnState(lastUserInput = '') {
+  return {
+    stepsCount: 0,
+    memorySavedInTurn: false,
+    reminderInjectedInTurn: false,
+    lastUserInput: String(lastUserInput || '').slice(0, 300),
+    updatedAt: Date.now(),
+  };
+}
+
+function readTurnState(statePath, payload) {
+  const cur = readJsonSafe(statePath, null);
+  const nextInput = String(payload?.lastUserInput || '').slice(0, 300);
+  if (!cur || typeof cur !== 'object') {
+    return getEmptyTurnState(nextInput);
+  }
+  const staleMs = Date.now() - Number(cur.updatedAt || 0);
+  if (staleMs > 6 * 60 * 60 * 1000) {
+    return getEmptyTurnState(nextInput);
+  }
+  if (nextInput && cur.lastUserInput && cur.lastUserInput !== nextInput) {
+    return getEmptyTurnState(nextInput);
+  }
+  return {
+    stepsCount: Number(cur.stepsCount || 0),
+    memorySavedInTurn: Boolean(cur.memorySavedInTurn),
+    reminderInjectedInTurn: Boolean(cur.reminderInjectedInTurn),
+    lastUserInput: nextInput || String(cur.lastUserInput || ''),
+    updatedAt: Date.now(),
+  };
+}
+
 function handleSessionStart(payload, { pluginRoot, dataDir, settings }) {
   if (payload.conversationId) {
-    writeJsonSafe(getHookStatePath(dataDir, payload.conversationId), {
-      stepsCount: 0,
-      memorySavedInTurn: false,
-      updatedAt: Date.now(),
-    });
+    writeJsonSafe(getHookStatePath(dataDir, payload.conversationId), getEmptyTurnState(payload.lastUserInput));
   }
   pruneStaleHookStates(dataDir);
 
@@ -125,7 +153,7 @@ function handleSessionStart(payload, { pluginRoot, dataDir, settings }) {
 function handlePostToolUse(payload, { dataDir, settings }) {
   if (settings.autoConsolidateMemory === false) return {};
   const statePath = getHookStatePath(dataDir, payload.conversationId);
-  const cur = readJsonSafe(statePath, { stepsCount: 0, memorySavedInTurn: false }) || { stepsCount: 0, memorySavedInTurn: false };
+  const cur = readTurnState(statePath, payload);
 
   if (isMemoryWriteToolCall(payload.toolCall)) {
     cur.memorySavedInTurn = true;
@@ -137,31 +165,44 @@ function handlePostToolUse(payload, { dataDir, settings }) {
   return {};
 }
 
-function handleStop(payload, { dataDir, settings }) {
-  const statePath = getHookStatePath(dataDir, payload.conversationId);
-  const cur = readJsonSafe(statePath, { stepsCount: 0, memorySavedInTurn: false }) || { stepsCount: 0, memorySavedInTurn: false };
-
-  // Reset turn state immediately so the next user turn always starts clean
-  writeJsonSafe(statePath, {
-    stepsCount: 0,
-    memorySavedInTurn: false,
-    updatedAt: Date.now(),
-  });
-
+function handlePreInvocation(payload, { dataDir, settings }) {
   if (settings.autoConsolidateMemory === false) return {};
-  if (payload.continuationActive === true) return {};
-  if (payload.terminationReason && payload.terminationReason !== 'NO_TOOL_CALL') return {};
-  if (cur.memorySavedInTurn) return {};
+  const statePath = getHookStatePath(dataDir, payload.conversationId);
+  const cur = readTurnState(statePath, payload);
 
-  const threshold = Math.max(2, Math.min(30, Number(settings.autoConsolidateThreshold || 5)));
-  if (Number(cur.stepsCount || 0) < threshold) {
+  if (cur.memorySavedInTurn || cur.reminderInjectedInTurn) {
+    writeJsonSafe(statePath, cur);
     return {};
   }
 
+  const threshold = Math.max(2, Math.min(30, Number(settings.autoConsolidateThreshold || 5)));
+  if (Number(cur.stepsCount || 0) < threshold) {
+    writeJsonSafe(statePath, cur);
+    return {};
+  }
+
+  cur.reminderInjectedInTurn = true;
+  cur.updatedAt = Date.now();
+  writeJsonSafe(statePath, cur);
+
   return {
-    decision: 'continue',
-    reason: '[agy-profile-memory 自动记忆检查] 检测到本轮完成了多步骤任务。请快速评估过程中是否产生了值得以后跨会话复用的新信息（例如：用户明确偏好的工作习惯、重要项目事实结论或踩坑避坑经验）。若有，请立即调用 memory_record_rollout（若属于长期通用规律，顺手同步更新 memory_update_summary）写入长期记忆；若只是一次性普通操作、无需沉淀，则不必写入，直接简短收尾即可。',
+    injectSteps: [
+      {
+        systemMessage: {
+          systemMessage:
+            '[agy-profile-memory 自动记忆检查] 当前任务已执行较多步骤且尚未保存长期记忆。请在输出最终正式答复给用户**之前**快速评估：过程中是否产生了值得跨会话复用的新信息（例如用户明确表达的偏好习惯、重要项目结论或踩坑避坑经验）？若有，请**先调用** `memory_record_rollout`（若属长期通用规律可顺手调用 `memory_update_summary`）保存，然后再写出完整的最终答复；若无需沉淀则跳过，直接给出正常完整答复即可（切勿在调用记忆工具之前先写完正式答复）。',
+        },
+      },
+    ],
   };
+}
+
+function handleStop(payload, { dataDir }) {
+  const statePath = getHookStatePath(dataDir, payload.conversationId);
+  // Reset turn state cleanly so the next user turn starts fresh; never block Stop
+  // so Antigravity never collapses the main final answer behind a post-reply tail.
+  writeJsonSafe(statePath, getEmptyTurnState(''));
+  return {};
 }
 
 async function main() {
@@ -178,8 +219,10 @@ async function main() {
   let out = {};
   if (evt === 'PostToolUse') {
     out = handlePostToolUse(payload, { ...ctx, settings });
+  } else if (evt === 'PreInvocation') {
+    out = handlePreInvocation(payload, { ...ctx, settings });
   } else if (evt === 'Stop') {
-    out = handleStop(payload, { ...ctx, settings });
+    out = handleStop(payload, ctx);
   } else {
     out = handleSessionStart(payload, { ...ctx, settings });
   }

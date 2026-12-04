@@ -265,7 +265,7 @@ async function processMessage(msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2024-11-05',
           capabilities: { tools: {} },
-          serverInfo: { name: 'agy-profile-memory', version: '1.0.6' },
+          serverInfo: { name: 'agy-profile-memory', version: '1.0.7' },
         },
       });
       return;

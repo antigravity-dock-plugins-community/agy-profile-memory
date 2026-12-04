@@ -2,6 +2,6 @@
   "name": "agy-profile-memory",
   "displayName": "AGY Profile & Memory",
   "description": "Encrypted in-memory user profile vault (AGV3) with in-chat CDP unlock cards, and Codex-style persistent hierarchical memories.",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "author": "HaoAn"
 }
