@@ -1,5 +1,21 @@
 # Maintenance Log - `haoan33.agy-profile-memory`
 
+## [v1.0.8] - 2026-12-14 14:48
+
+### Summary
+- 修复因新版 Antigravity 聊天界面地址改为 `http://127.0.0.1:<port>/...` 而非 `https://`，导致插件无法识别当前聊天窗口（`attachedPages: 0`）并报错找不到界面弹不出密码解锁卡片的问题。
+- 增强连接自愈能力：当软件刚打开尚未连上、页面仍在加载中，或中间连接断开时，插件会在弹出卡片前自动触发一次窗口探测与连接等待，不再永久忽略仍在加载中的页面。
+
+### Files Changed
+- `lib/cdp.js` — 同时兼容 `http://` 与 `https://` 本地回环地址及 `ws://`/`wss://` 调试地址；优化 `ignoredTargets`（仅对明确不支持的同 URL 页面永久跳过，`pending` 页面超时后自动重试）；合并并发 `poll()`、跟踪 `attaching` 任务并在 `pushState()` 发送前自动重连探测与清理失效连接。
+- `test/memory-and-mcp.test.js` — 新增 `CdpController` 兼容 `http://127.0.0.1`、`pushState` 自动拉起连接及 `ignoredTargets` 重试逻辑单元测试。
+- `package.json`, `agy-plugin.json`, `native/plugin.json`, `scripts/mcp-server.mjs` — 同步升级版本号至 `1.0.8`。
+
+### Verification
+- `node --test test/*.test.js` -> 7/7 tests passed（含 `http/https` 页面识别、`pushState` 自动建连、守护进程生命周期与 MCP 服务测试）。
+- `node scripts/package.mjs` -> 成功生成 `dist/haoan33.agy-profile-memory-v1.0.8.zip`。
+- `node "D:\Documents\codex\agy plugins mannager\scripts\scan-plugin.mjs" "dist\haoan33.agy-profile-memory-v1.0.8.zip"` -> `[NONE]` 代码安全筛查通过，无风险项。
+
 ## [v1.0.7] - 2026-12-05 00:49
 
 ### Summary

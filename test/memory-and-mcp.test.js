@@ -11,6 +11,7 @@ const vm = require('node:vm');
 const { MemoryStore } = require('../lib/memory-store');
 const { syncNativeAgyBundle, cleanupNativeAgyBundle } = require('../lib/native-sync');
 const { buildInjectedCardScript } = require('../lib/cdp-card');
+const { CdpController, isSupportedPageUrl, validDebuggerUrl } = require('../lib/cdp');
 
 const PLUGIN_ROOT = path.resolve(__dirname, '..');
 
@@ -313,4 +314,95 @@ test('Daemon lifecycle (--daemon, /health, UI API, --status, --stop)', async () 
     try { fs.rmSync(path.join(PLUGIN_ROOT, 'plugin.pid.json'), { force: true }); } catch {}
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('CdpController supports http/https loopback URLs and auto-attaches on pushState', async () => {
+  assert.equal(isSupportedPageUrl('http://127.0.0.1:3372/c/abc'), true);
+  assert.equal(isSupportedPageUrl('https://127.0.0.1:3372/c/abc'), true);
+  assert.equal(isSupportedPageUrl('http://localhost:3372/c/abc'), true);
+  assert.equal(isSupportedPageUrl('data:text/html,hello'), false);
+  assert.equal(isSupportedPageUrl('https://example.com/c/abc'), false);
+  assert.equal(validDebuggerUrl('ws://127.0.0.1:1442/devtools/page/1', 1442), true);
+  assert.equal(validDebuggerUrl('wss://localhost:1442/devtools/page/1', 1442), true);
+  assert.equal(validDebuggerUrl('ws://127.0.0.1:9999/devtools/page/1', 1442), false);
+
+  const evalCalls = [];
+  class FakeWebSocket {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+      this.listeners = new Map();
+      queueMicrotask(() => {
+        this.readyState = 1;
+        this.emit('open', {});
+      });
+    }
+    addEventListener(type, fn, opts) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push({ fn, once: Boolean(opts && opts.once) });
+    }
+    emit(type, evt) {
+      const list = this.listeners.get(type) || [];
+      this.listeners.set(type, list.filter((x) => !x.once));
+      for (const item of list) item.fn(evt);
+    }
+    send(raw) {
+      const msg = JSON.parse(raw);
+      let value = null;
+      if (msg.method === 'Runtime.evaluate') {
+        evalCalls.push(msg.params.expression);
+        if (String(msg.params.expression).includes('timeoutMs')) {
+          value = 'ready';
+        }
+      }
+      queueMicrotask(() => {
+        this.emit('message', {
+          data: JSON.stringify({ id: msg.id, result: { result: { value } } }),
+        });
+      });
+    }
+    close() {
+      this.readyState = 3;
+      this.emit('close', {});
+    }
+  }
+
+  const controller = new CdpController({
+    buildScript: (state) => `window.__init(${JSON.stringify(state)})`,
+    getStatePayload: () => ({ vaultUnlocked: false }),
+    inspect: async () => ({ running: true, ports: [1442] }),
+    readPortFile: () => null,
+    json: async (port, route) => {
+      if (port !== 1442) return null;
+      if (route === '/json/version') return { webSocketDebuggerUrl: 'ws://127.0.0.1:1442/devtools/browser/1' };
+      if (route === '/json/list') {
+        return [
+          {
+            id: 'page-http-1',
+            type: 'page',
+            url: 'http://127.0.0.1:3372/c/conv-xyz',
+            webSocketDebuggerUrl: 'ws://127.0.0.1:1442/devtools/page/page-http-1',
+          },
+        ];
+      }
+      return null;
+    },
+    WebSocketImpl: FakeWebSocket,
+    log: () => {},
+  });
+
+  // Even before poll() runs, pushState should poll, attach http://127.0.0.1 target, and deliver state
+  const delivered = await controller.pushState({ pendingRequest: { requestId: 'r1', mode: 'unlock' } }, 'conv-xyz');
+  assert.equal(delivered, 1);
+  assert.equal(controller.attachedPages, 1);
+  assert.ok(evalCalls.some((e) => e.includes('window.__agyProfileMemoryUpdate')));
+
+  // Pending target should become eligible again after URL changes or cooldown
+  controller.ignoredTargets.set('p-pending', { reason: 'pending', url: 'http://127.0.0.1:3372/', at: Date.now() - 7000 });
+  assert.equal(controller.shouldSkipIgnoredTarget('p-pending', 'http://127.0.0.1:3372/'), false);
+  controller.ignoredTargets.set('p-unsup', { reason: 'unsupported', url: 'http://127.0.0.1:3372/loading', at: Date.now() });
+  assert.equal(controller.shouldSkipIgnoredTarget('p-unsup', 'http://127.0.0.1:3372/loading'), true);
+  assert.equal(controller.shouldSkipIgnoredTarget('p-unsup', 'http://127.0.0.1:3372/c/new'), false);
+
+  await controller.shutdown();
 });
